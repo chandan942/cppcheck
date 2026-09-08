@@ -1,6 +1,6 @@
 /* -*- C++ -*-
  * Cppcheck - A tool for static C/C++ code analysis
- * Copyright (C) 2007-2025 Cppcheck team.
+ * Copyright (C) 2007-2026 Cppcheck team.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,7 +34,7 @@
 
 class Settings;
 class SymbolDatabase;
-class TimerResults;
+class TimerResultsIntf;
 class Token;
 class TemplateSimplifier;
 class ErrorLogger;
@@ -53,7 +53,7 @@ public:
     Tokenizer(TokenList tokenList, ErrorLogger &errorLogger);
     ~Tokenizer();
 
-    void setTimerResults(TimerResults *tr) {
+    void setTimerResults(TimerResultsIntf *tr) {
         mTimerResults = tr;
     }
 
@@ -529,6 +529,11 @@ private:
     void simplifyNamespaceAliases();
 
     /**
+     * Handle std::aligned_storage<...>
+     */
+    void simplifyAlignedStorage();
+
+    /**
      * Convert C++17 style nested namespace to older style
      */
     void simplifyNestedNamespace();
@@ -693,11 +698,14 @@ private:
     };
     struct TypedefInfo {
         std::string name;
+        std::string originalName;
         std::string filename;
-        int lineNumber;
-        int column;
-        bool used;
-        bool isFunctionPointer;
+        int lineNumber{};
+        int column{};
+        int tagLine{-1};
+        int tagColumn{-1};
+        bool used{};
+        bool isFunctionPointer{};
         std::vector<TypedefToken> typedefInfoTokens;
     };
     std::vector<TypedefInfo> mTypedefInfo;
@@ -711,9 +719,9 @@ private:
     nonneg int mUnnamedCount{};
 
     /**
-     * TimerResults
+     * timer results
      */
-    TimerResults* mTimerResults{};
+    TimerResultsIntf* mTimerResults{};
 };
 
 /// @}
